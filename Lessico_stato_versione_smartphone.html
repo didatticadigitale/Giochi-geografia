@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17365d">
+<title>La sfida del lessico – versione smartphone</title>
+<style>
+:root{--navy:#17365d;--blue:#2563a6;--ink:#172638;--muted:#5f7083;--line:#d0dbe6;--gold:#ffd45c;--green:#e2f6e8;--greenline:#31965a;--red:#fff0ee;--redline:#d65a50}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f3f7fb;color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:16px}
+header{background:var(--navy);color:#fff;text-align:center;padding:18px 14px 16px;border-bottom:4px solid var(--gold)}header .eyebrow{font-size:.72rem;letter-spacing:.1em;font-weight:bold;color:#ffe29a}h1{font-size:clamp(1.35rem,5vw,2.1rem);margin:6px 0}header p{font-size:.93rem;margin:0}
+main{max-width:1100px;margin:auto;padding:12px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:9px}.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-size:.78rem}.val{display:block;font-size:1.2rem;font-weight:800;color:var(--blue);margin-top:2px}
+.progress{height:8px;background:#dfe8f2;border-radius:20px;overflow:hidden;margin-bottom:10px}.progress div{height:100%;width:0;background:#39a96b;transition:width .2s}
+.info{background:white;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:9px;padding:10px 11px;line-height:1.4;font-size:.91rem;margin-bottom:10px}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:10px}button{font:inherit;cursor:pointer;touch-action:manipulation}.btn{border:0;border-radius:9px;padding:10px 12px;font-size:.9rem;font-weight:700}.primary{background:var(--blue);color:white}.secondary{background:#e2eaf2;color:var(--ink)}#message{font-size:.88rem;font-weight:bold;color:var(--navy);width:100%;padding:2px 1px;min-height:22px}
+#selectedBanner{display:none;background:#fff5cf;border:2px solid #e1a500;border-radius:9px;padding:9px 11px;margin-bottom:9px;font-size:.9rem}#selectedBanner.show{display:block}
+.mobile-tabs{display:none;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;position:sticky;top:0;z-index:5;background:#f3f7fb;padding:5px 0}.tab{border:2px solid #ccd7e4;background:white;color:var(--navy);border-radius:10px;padding:11px 8px;font-weight:800}.tab.active{background:var(--blue);color:white;border-color:var(--blue)}
+.layout{display:grid;grid-template-columns:minmax(190px,.8fr) minmax(300px,1.7fr);gap:12px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:11px;min-width:0}.panel h2{font-size:1rem;color:var(--navy);margin:0 0 3px}.hint{font-size:.8rem;color:var(--muted);margin:0 0 9px}
+.cards{display:grid;gap:7px}.defs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:white;border:2px solid #cbd7e4;border-radius:10px;padding:10px;line-height:1.35;overflow-wrap:anywhere;min-width:0}.term{font-weight:800;min-height:48px;display:flex;align-items:center;gap:7px;cursor:pointer;touch-action:manipulation}.symbol{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:25px;height:25px;border-radius:7px;background:#e8f1fc;color:var(--blue)}.def{font-size:.9rem}.defline{display:flex;gap:7px;align-items:flex-start}.num{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:24px;height:24px;border-radius:50%;background:#e8eef6;color:var(--navy);font-weight:bold}.card.selected{border:3px solid #e1a500!important;background:#fff5cf!important;box-shadow:0 0 0 2px #ffeb9d}.card.error{border-color:var(--redline);background:var(--red)}.help{display:block;margin-top:8px;padding:8px 9px;border:0;border-radius:7px;background:#eee6ff;color:#55348c;font-weight:bold;font-size:.82rem;width:100%;text-align:left}.simple{display:none;margin-top:8px;padding:8px;background:#f5f0ff;border-left:3px solid #9a7bd1;border-radius:5px;font-size:.87rem}.simple.show{display:block}
+#matched{background:white;border:1px solid var(--line);border-radius:12px;padding:11px;margin:12px 0}#matched h2{font-size:1rem;margin:0 0 9px;color:var(--navy)}.matched{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.pair{background:var(--green);border:1px solid #9bd0aa;border-radius:8px;padding:9px;font-size:.87rem;line-height:1.35;overflow-wrap:anywhere}.pair strong{display:block;color:#17683a;margin-bottom:4px}.simple-note{margin-top:5px;font-size:.82rem;color:#355642}.empty{color:var(--muted);font-size:.86rem}#end{display:none;background:var(--green);border:2px solid #70bd8a;border-radius:12px;padding:16px;text-align:center;margin-top:12px}#end h2{color:#17683a}.foot{font-size:.8rem;color:var(--muted);line-height:1.4}
+@media(max-width:700px){
+ main{padding:9px}.stats{gap:5px}.stat{font-size:.72rem;padding:7px 2px}.val{font-size:1.1rem}
+ .toolbar .btn{flex:1}.mobile-tabs{display:grid}
+ .layout{display:block}.panel{padding:10px}.panel h2{font-size:1.05rem}.hint{margin-bottom:8px}
+ .layout .panel{display:none}.layout .panel.mobile-active{display:block}
+ .terms{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.term{font-size:.88rem;min-height:54px;padding:8px 7px}.symbol{width:22px;height:22px}
+ .defs{grid-template-columns:1fr;gap:8px}.def{padding:11px;font-size:.93rem}.help{padding:10px;font-size:.86rem}
+ .matched{grid-template-columns:1fr}.pair{font-size:.9rem}
+}
+@media(min-width:701px){#selectedBanner{display:none!important}}
+</style></head>
+<body>
+<header><div class="eyebrow">Missione di educazione civica</div><h1>🧩 La sfida del lessico</h1><p>Abbina i termini alle definizioni e completa la missione!</p></header>
+<main>
+<div class="stats"><div class="stat">Coppie trovate<span class="val" id="found">0 / 16</span></div><div class="stat">Punti<span class="val" id="points">0</span></div><div class="stat">Errori<span class="val" id="mistakes">0</span></div></div>
+<div class="progress"><div id="bar"></div></div>
+<div class="info"><b>Come si gioca:</b> scegli un termine e poi la definizione giusta. Su smartphone usa le schede in alto per passare da <b>Termini</b> a <b>Definizioni</b>. Le coppie corrette restano visibili in alto. Tocca «Mostra definizione semplice» per un aiuto.</div>
+<div class="toolbar"><button class="btn primary" id="restart">🔀 Nuova partita</button><button class="btn secondary" id="hint">💡 Aiuto</button><div id="message" aria-live="polite">Pronto? Trova la prima coppia!</div></div>
+<div id="selectedBanner"></div>
+<div class="mobile-tabs"><button class="tab active" id="tabTerms">🗝️ Termini</button><button class="tab" id="tabDefs">📜 Definizioni</button></div>
+<div class="layout">
+<section class="panel mobile-active" id="termPanel"><h2>🗝️ TERMINI</h2><p class="hint">Tocca una parola per selezionarla.</p><div id="terms" class="cards terms"></div></section>
+<section class="panel" id="defPanel"><h2>📜 DEFINIZIONI</h2><p class="hint">Tocca la definizione corrispondente. Gli aiuti sono disponibili sulle singole carte.</p><div id="defs" class="cards defs"></div></section>
+</div>
+<section id="matched"><h2>🏆 COPPIE TROVATE</h2><div id="matchedList" class="matched"><span class="empty">Le coppie corrette appariranno qui.</span></div></section>
+<section id="end"><h2>🏆 Missione completata!</h2><p id="endText"></p><button class="btn primary" onclick="newGame()">Gioca ancora</button></section>
+<p class="foot">Le definizioni sono quelle più articolate. L’aiuto mostra una versione semplificata senza rivelare direttamente la risposta.</p>
+</main>
+<script>
+const P=[
+["STATO","Organizzazione politica e giuridica di una comunità su un territorio.","È una comunità organizzata con regole e istituzioni."],
+["TERRITORIO","Lo spazio sul quale lo Stato esercita la propria autorità.","È lo spazio in cui un Paese esercita la propria autorità."],
+["POPOLAZIONE","Insieme delle persone che vivono nel territorio dello Stato.","È l’insieme delle persone che vivono in un Paese."],
+["SOVRANITÀ","Potere di uno Stato di organizzarsi e prendere decisioni autonome, nel rispetto dei vincoli giuridici applicabili.","È il potere di prendere decisioni autonome e organizzarsi."],
+["CITTADINO","Persona che possiede la cittadinanza di uno Stato.","È una persona che ha la cittadinanza di un Paese."],
+["COSTITUZIONE","La legge fondamentale dello Stato, che stabilisce i principi e le regole fondamentali.","È la legge fondamentale che stabilisce i principi e le regole più importanti."],
+["PARLAMENTO","In Italia, organo che approva le leggi e svolge le altre funzioni previste dalla Costituzione.","È l’organo che discute e approva le leggi."],
+["GOVERNO","Organo che guida la politica nazionale e dirige l’amministrazione dello Stato.","È l’organo che guida la politica del Paese e mette in pratica le decisioni."],
+["LEGGE","Regola giuridica obbligatoria approvata dall’autorità competente.","È una regola obbligatoria che deve essere rispettata."],
+["DEMOCRAZIA","Sistema politico in cui il potere si fonda sulla partecipazione dei cittadini.","È un sistema in cui i cittadini partecipano alle decisioni politiche."],
+["ELEZIONE","Procedura con cui gli elettori scelgono i propri rappresentanti o determinate cariche.","È una scelta fatta votando."],
+["IMPOSTE","Pagamenti obbligatori che contribuiscono a finanziare i servizi e le spese pubbliche.","Sono somme di denaro che si devono pagare per contribuire alle spese pubbliche."],
+["POTERE ESECUTIVO","Funzione dello Stato che mette in pratica le leggi e governa il Paese; in Italia è svolta principalmente dal Governo.","È la funzione di chi governa il Paese e mette in pratica le leggi."],
+["POTERE LEGISLATIVO","Funzione dello Stato che consiste nel discutere, elaborare e approvare le leggi; in Italia è svolta principalmente dal Parlamento.","È la funzione di chi discute e approva le leggi."],
+["POTERE GIUDIZIARIO","Funzione dello Stato che applica la legge ai casi concreti e risolve le controversie; è esercitata dai giudici.","È la funzione di chi giudica se le leggi sono state rispettate e risolve le controversie."],
+["NAZIONE","Comunità di persone che si riconoscono legate da elementi comuni, come storia, lingua, cultura o tradizioni; non coincide necessariamente con uno Stato.","È una comunità di persone che sentono di avere in comune elementi come storia, lingua o cultura."]
+];
+let selected=null,found=0,points=0,mistakes=0,locked=false,helpUsed=new Set();
+const $=s=>document.querySelector(s);
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function msg(t){$("#message").textContent=t}
+function switchTab(which){const terms=which==="terms";$("#termPanel").classList.toggle("mobile-active",terms);$("#defPanel").classList.toggle("mobile-active",!terms);$("#tabTerms").classList.toggle("active",terms);$("#tabDefs").classList.toggle("active",!terms)}
+function updateBanner(){const b=$("#selectedBanner");if(selected){b.textContent="Selezionato: "+(selected.dataset.type==="term"?P[+selected.dataset.i][0]:"definizione "+selected.querySelector(".num").textContent)+" — ora scegli la carta corrispondente.";b.classList.add("show")}else{b.classList.remove("show");b.textContent=""}}
+function makeCard(type,i,n){const e=document.createElement("div");e.className="card "+(type==="term"?"term":"def");e.tabIndex=0;e.dataset.type=type;e.dataset.i=i;
+if(type==="term"){e.innerHTML='<span class="symbol">◆</span><span>'+P[i][0]+'</span>'}else{e.innerHTML='<div class="defline"><span class="num">'+n+'</span><span>'+P[i][1]+'</span></div><button class="help" type="button">💡 Mostra definizione semplice</button><div class="simple">'+P[i][2]+'</div>';e.querySelector(".help").onclick=ev=>{ev.stopPropagation();let box=e.querySelector(".simple");box.classList.toggle("show");e.querySelector(".help").textContent=box.classList.contains("show")?"Nascondi aiuto":"💡 Mostra definizione semplice";helpUsed.add(i);msg("Aiuto visualizzato. Ora prova a trovare il termine.");}}
+e.onclick=ev=>{if(ev.target.closest("button")||locked)return;choose(e)};e.onkeydown=ev=>{if((ev.key==="Enter"||ev.key===" ")&&!ev.target.closest("button")){ev.preventDefault();e.click()}};return e}
+function newGame(){selected=null;found=points=mistakes=0;locked=false;helpUsed=new Set();$("#terms").innerHTML="";$("#defs").innerHTML="";$("#matchedList").innerHTML='<span class="empty">Le coppie corrette appariranno qui.</span>';$("#end").style.display="none";P.forEach((p,i)=>$("#terms").appendChild(makeCard("term",i,i+1)));shuffle(P.map((p,i)=>i)).forEach((i,n)=>$("#defs").appendChild(makeCard("def",i,n+1)));update();updateBanner();switchTab("terms");msg("Pronto? Scegli un termine!")}
+function choose(c){if(locked)return;if(!selected){selected=c;c.classList.add("selected");updateBanner();msg(c.dataset.type==="term"?"Termine selezionato. Passa alle definizioni e scegli quella giusta.":"Definizione selezionata. Ora scegli il termine corrispondente.");if(window.matchMedia("(max-width:700px)").matches){switchTab(c.dataset.type==="term"?"defs":"terms")}return}
+if(selected===c){selected.classList.remove("selected");selected=null;updateBanner();msg("Selezione annullata.");return}
+if(selected.dataset.type===c.dataset.type){selected.classList.remove("selected");selected=c;c.classList.add("selected");updateBanner();msg("Seleziona ora una carta nell’altra categoria.");if(window.matchMedia("(max-width:700px)").matches)switchTab(c.dataset.type==="term"?"defs":"terms");return}match(selected,c)}
+function match(a,b){if(locked||a.dataset.type===b.dataset.type)return;const t=a.dataset.type==="term"?a:b,d=a.dataset.type==="def"?a:b;t.classList.remove("selected");d.classList.remove("selected");selected=null;updateBanner();let i=+t.dataset.i;
+if(t.dataset.i===d.dataset.i){found++;points+=helpUsed.has(i)?7:10;const empty=$("#matchedList").querySelector(".empty");if(empty)empty.remove();const row=document.createElement("div");row.className="pair";row.innerHTML="<strong>"+P[i][0]+" ✓</strong>"+P[i][1]+(helpUsed.has(i)?'<div class="simple-note"><b>Definizione semplice:</b> '+P[i][2]+"</div>":"");$("#matchedList").appendChild(row);t.remove();d.remove();msg(helpUsed.has(i)?"✅ Giusto! +7 punti con l’aiuto.":"✅ Coppia corretta! +10 punti.");update();switchTab("terms");if(found===P.length)finish()}
+else{mistakes++;points=Math.max(0,points-2);t.classList.add("error");d.classList.add("error");msg("❌ Non è la coppia giusta. Riprova: entrambe le carte restano in gioco.");update();setTimeout(()=>{t.classList.remove("error");d.classList.remove("error")},650)}}
+function update(){$("#found").textContent=found+" / "+P.length;$("#points").textContent=points;$("#mistakes").textContent=mistakes;$("#bar").style.width=(found/P.length*100)+"%"}
+function finish(){locked=true;$("#end").style.display="block";$("#endText").textContent="Hai trovato tutte le 16 coppie con "+points+" punti e "+mistakes+" tentativi sbagliati.";msg("🏆 Missione completata!");$("#end").scrollIntoView({behavior:"smooth",block:"center"})}
+$("#restart").onclick=newGame;$("#hint").onclick=()=>msg("Aiuto: passa alla scheda Definizioni e premi “Mostra definizione semplice” sulla carta che vuoi aiutare.");$("#tabTerms").onclick=()=>switchTab("terms");$("#tabDefs").onclick=()=>switchTab("defs");newGame();
+</script></body></html>
