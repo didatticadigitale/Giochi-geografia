@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il quiz geografico di Arcadia</title>
+<style>
+:root{
+  --ink:#24304a; --muted:#66738b; --paper:#f6f7fc; --white:#fff;
+  --shadow:0 12px 30px rgba(37,48,82,.10);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; color:var(--ink);
+  font-family:Verdana,Arial,sans-serif;
+  background:
+    radial-gradient(circle at 8% 8%,rgba(255,209,102,.32),transparent 25rem),
+    radial-gradient(circle at 92% 18%,rgba(116,194,255,.28),transparent 27rem),
+    linear-gradient(135deg,#f7f8ff,#eef5ff);
+}
+.wrap{width:min(1120px,94%);margin:0 auto;padding:26px 0 42px}
+header{text-align:center;margin-bottom:20px}
+.kicker{display:inline-block;padding:7px 13px;border-radius:999px;background:#fff2cf;color:#8b5a00;font-weight:700;font-size:.78rem;letter-spacing:.06em}
+h1{font-size:clamp(1.7rem,4vw,2.7rem);margin:12px 0 7px;letter-spacing:-.04em}
+.subtitle{margin:0;color:var(--muted);font-size:.98rem;line-height:1.5}
+.panel{background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.9);border-radius:24px;box-shadow:var(--shadow);padding:20px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 13px}
+.section-title h2{font-size:1.02rem;margin:0}
+.hint{font-size:.78rem;color:var(--muted)}
+.categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cat{
+  border:2px solid transparent;border-radius:15px;padding:12px 10px;min-height:66px;
+  background:var(--tint);color:var(--dark);font:700 .83rem/1.25 Verdana,Arial,sans-serif;
+  cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;
+}
+.cat:hover{transform:translateY(-2px);box-shadow:0 6px 15px rgba(30,40,70,.10)}
+.cat:focus-visible,.action:focus-visible{outline:3px solid #263d75;outline-offset:3px}
+.cat:disabled{cursor:default;opacity:.72}
+.cat.correct{border-color:#168653;box-shadow:0 0 0 3px rgba(22,134,83,.12)}
+.cat.wrong{border-color:#d94b55;animation:shake .25s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.game{margin-top:17px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;color:var(--muted);font-size:.85rem;font-weight:700}
+.progress{height:9px;background:#e8edf7;border-radius:20px;overflow:hidden;margin-bottom:18px}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#6b74e8,#35b9aa);border-radius:20px;transition:width .25s}
+.question-box{
+  min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  text-align:center;padding:26px clamp(15px,4vw,48px);border-radius:20px;
+  background:linear-gradient(135deg,#fff,#f8faff);border:1px solid #e8ecf7;
+}
+.q-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:#77829b;font-weight:700;margin-bottom:13px}
+.question{font-size:clamp(1.15rem,2.7vw,1.65rem);font-weight:700;line-height:1.55;max-width:850px}
+.feedback{min-height:28px;text-align:center;padding:12px 5px 0;font-weight:700;font-size:.9rem}
+.feedback.good{color:#168653}.feedback.bad{color:#c23d49}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.action{border:0;border-radius:999px;padding:12px 21px;font:700 .9rem Verdana,Arial,sans-serif;cursor:pointer}
+.primary{background:#263d75;color:white;box-shadow:0 5px 12px rgba(38,61,117,.2)}
+.secondary{background:#edf1fa;color:#34415d}
+.action:disabled{opacity:.45;cursor:not-allowed}
+.note{text-align:center;color:var(--muted);font-size:.78rem;line-height:1.5;margin:14px 0 0}
+.result{display:none;text-align:center;padding:26px}
+.result h2{font-size:1.7rem;margin:5px 0 10px}
+.score{font-size:3rem;font-weight:800;color:#4258bd;margin:10px}
+.result p{color:var(--muted);line-height:1.5}
+@media(max-width:700px){
+ .wrap{width:min(100% - 22px,620px);padding-top:18px}
+ .panel{padding:14px;border-radius:19px}
+ .categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .cat{min-height:59px;font-size:.76rem;padding:10px 7px}
+ .question-box{min-height:210px}
+ .section-title{align-items:flex-start;flex-direction:column;gap:4px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="kicker">SFIDA GEOGRAFICA</span>
+    <h1>Alla scoperta di Arcadia</h1>
+    <p class="subtitle">Leggi la frase e scegli la categoria a cui appartiene.<br>Osserva bene: alcune informazioni possono sembrare simili!</p>
+  </header>
+
+  <section class="panel" aria-labelledby="cat-title">
+    <div class="section-title">
+      <h2 id="cat-title">Scegli una categoria</h2>
+      <span class="hint">Le categorie restano sempre visibili</span>
+    </div>
+    <div class="categories" id="categories">
+      <button class="cat" style="--tint:#e8edff;--dark:#394da4" data-cat="politica">🏛️ Politica</button>
+      <button class="cat" style="--tint:#e2f5f2;--dark:#167b70" data-cat="amministrazione">🗂️ Amministrazione</button>
+      <button class="cat" style="--tint:#fff0df;--dark:#a65b16" data-cat="popolazione">👥 Popolazione e società</button>
+      <button class="cat" style="--tint:#fce7ee;--dark:#a63d63" data-cat="economia">📈 Economia</button>
+      <button class="cat" style="--tint:#f0e9ff;--dark:#7048a5" data-cat="cultura">🎭 Cultura e tradizioni</button>
+      <button class="cat" style="--tint:#e2f2ff;--dark:#216c9c" data-cat="territorio">🏞️ Territorio e ambiente</button>
+      <button class="cat" style="--tint:#e8f4e3;--dark:#477b37" data-cat="infrastrutture">🚆 Infrastrutture e trasporti</button>
+      <button class="cat" style="--tint:#fff4d8;--dark:#8d6810" data-cat="relazioni">🌐 Relazioni internazionali</button>
+    </div>
+  </section>
+
+  <main class="panel game" id="game">
+    <div class="topline">
+      <span id="counter">Frase 1 di 40</span>
+      <span id="score">Punteggio: 0</span>
+    </div>
+    <div class="progress" aria-label="Avanzamento"><span id="bar"></span></div>
+    <div class="question-box">
+      <div class="q-label">A quale categoria appartiene questa informazione?</div>
+      <div class="question" id="question" aria-live="polite"></div>
+    </div>
+    <div class="feedback" id="feedback" aria-live="polite">Seleziona una delle otto categorie qui sopra.</div>
+    <div class="controls">
+      <button class="action secondary" id="skip">Salta questa frase</button>
+      <button class="action primary" id="next" disabled>Frase successiva →</button>
+    </div>
+    <p class="note">Ogni frase compare una sola volta. Alla fine potrai vedere il risultato e riprovare con un nuovo ordine casuale.</p>
+  </main>
+
+  <section class="panel result" id="result">
+    <div style="font-size:2.5rem">🏆</div>
+    <h2>Hai completato il fascicolo!</h2>
+    <div class="score" id="final-score">0/40</div>
+    <p id="final-message"></p>
+    <button class="action primary" id="restart">Ricomincia con un nuovo ordine 🔀</button>
+  </section>
+</div>
+
+<script>
+const data = [
+["Arcadia è una repubblica: il capo dello Stato è un presidente.","politica"],
+["Il territorio nazionale è diviso in 12 regioni, ciascuna con un proprio capoluogo.","amministrazione"],
+["Arcadia ha circa 8 milioni di abitanti.","popolazione"],
+["Le industrie automobilistiche producono una parte importante della ricchezza nazionale.","economia"],
+["La lingua ufficiale è l'arcadiano, ma in alcune zone si parla anche il tedesco.",["cultura","popolazione"]],
+["A nord si trovano alte montagne, mentre a sud si estendono vaste pianure.","territorio"],
+["Il Parlamento è formato da rappresentanti eletti dai cittadini e ha il compito di approvare le leggi.","politica"],
+["La capitale, Arcadia, è la città più popolosa del Paese.","popolazione"],
+["Arcadia esporta soprattutto automobili, macchinari, vino e formaggi.","economia"],
+["Il 15 maggio si celebra la festa nazionale, con sfilate e manifestazioni nelle piazze.","cultura"],
+["Il fiume Lario attraversa il Paese da nord a sud ed è importante per l'agricoltura.","territorio"],
+["Le regioni amministrano alcuni servizi pubblici, come la sanità e i trasporti locali.","amministrazione"],
+["La maggior parte degli abitanti vive nelle città, mentre le campagne sono meno popolate.","popolazione"],
+["La religione più diffusa è quella cristiana, ma sono presenti anche altre confessioni religiose.",["cultura","popolazione"]],
+["Il governo è guidato da un primo ministro, che coordina il lavoro dei ministri.","politica"],
+["Le località montane e le città d'arte attirano ogni anno numerosi turisti.","economia"],
+["Una rete ferroviaria collega la capitale con le principali città del Paese.","infrastrutture"],
+["Arcadia fa parte dell'Unione Europea e utilizza l'euro.","relazioni"],
+["In alcune valli gli abitanti conservano una lingua locale tramandata da generazioni.",["cultura","popolazione"]],
+["Il clima è prevalentemente continentale, con inverni freddi ed estati calde.","territorio"],
+["I cittadini maggiorenni possono votare per scegliere i propri rappresentanti in Parlamento.","politica"],
+["Ogni regione è suddivisa in comuni, amministrati da un sindaco e da un consiglio comunale.","amministrazione"],
+["Negli ultimi anni è aumentato il numero di persone anziane rispetto ai giovani.","popolazione"],
+["Nelle pianure si coltivano cereali, mais e vite; nelle zone collinari si producono anche olio e vino.","economia"],
+["La cucina tradizionale comprende zuppe, pane di segale e formaggi di montagna.","cultura"],
+["La costa orientale presenta spiagge sabbiose e numerosi porti naturali.","territorio"],
+["Il presidente della Repubblica rappresenta l'unità dello Stato e svolge le funzioni previste dalla Costituzione.","politica"],
+["Le scuole pubbliche sono presenti in tutto il territorio e l'istruzione è obbligatoria fino a 16 anni.","popolazione"],
+["Molte aziende arcadiane vendono i propri prodotti in altri Paesi europei.","economia"],
+["Il Paese ospita musei, castelli medievali, teatri e monumenti storici.","cultura"],
+["Il governo stabilisce le politiche nazionali e presenta le proposte di legge al Parlamento.","politica"],
+["Le principali autostrade collegano la capitale ai confini con gli Stati vicini.","infrastrutture"],
+["Arcadia aderisce alla NATO e partecipa ad accordi di collaborazione con altri Paesi.","relazioni"],
+["La popolazione è concentrata soprattutto lungo le coste e nelle grandi valli fluviali.","popolazione"],
+["Nel Paese si celebrano feste legate al raccolto e al cambio delle stagioni.","cultura"],
+["Le foreste coprono circa un terzo del territorio nazionale.","territorio"],
+["L'economia è sviluppata soprattutto nei settori dell'industria, del commercio e dei servizi.","economia"],
+["La maggior parte dei cittadini vive in abitazioni dotate di acqua corrente ed elettricità.","popolazione"],
+["Il Paese possiede un importante aeroporto internazionale nella capitale.","infrastrutture"],
+["Arcadia collabora con gli altri Paesi europei per proteggere l'ambiente e affrontare i cambiamenti climatici.","relazioni"]
+];
+
+const names = {
+ politica:"Politica", amministrazione:"Amministrazione",
+ popolazione:"Popolazione e società", economia:"Economia",
+ cultura:"Cultura e tradizioni", territorio:"Territorio e ambiente",
+ infrastrutture:"Infrastrutture e trasporti", relazioni:"Relazioni internazionali"
+};
+const categoryButtons = [...document.querySelectorAll(".cat")];
+const questionEl = document.getElementById("question");
+const feedbackEl = document.getElementById("feedback");
+const nextBtn = document.getElementById("next");
+const skipBtn = document.getElementById("skip");
+let deck=[], index=0, score=0, answered=false, locked=false;
+
+function shuffle(array){
+  const a=[...array];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function updateProgress(){
+  document.getElementById("counter").textContent=`Frase ${Math.min(index+1,deck.length)} di ${deck.length}`;
+  document.getElementById("score").textContent=`Punteggio: ${score}`;
+  document.getElementById("bar").style.width=`${(index/deck.length)*100}%`;
+}
+function clearButtons(){
+  categoryButtons.forEach(b=>{
+    b.classList.remove("correct","wrong");
+    b.disabled=false;
+  });
+}
+function showQuestion(){
+  if(index>=deck.length){finish();return;}
+  answered=false; locked=false; clearButtons();
+  questionEl.textContent=deck[index][0];
+  feedbackEl.textContent="Seleziona una delle otto categorie qui sopra.";
+  feedbackEl.className="feedback";
+  nextBtn.disabled=true;
+  skipBtn.disabled=false;
+  updateProgress();
+}
+function choose(cat,button){
+  if(locked)return;
+  locked=true; answered=true;
+  const correct=Array.isArray(deck[index][1]) ? deck[index][1] : [deck[index][1]];
+  categoryButtons.forEach(b=>b.disabled=true);
+  if(correct.includes(cat)){
+    score++;
+    button.classList.add("correct");
+    feedbackEl.textContent="Esatto! Sono accettabili: "+correct.map(c=>names[c]).join(" / ")+".";
+    feedbackEl.className="feedback good";
+  }else{
+    button.classList.add("wrong");
+    correct.forEach(c=>{
+      const right=categoryButtons.find(b=>b.dataset.cat===c);
+      if(right) right.classList.add("correct");
+    });
+    feedbackEl.textContent="Non proprio! Le risposte corrette sono: "+correct.map(c=>names[c]).join(" / ")+".";
+    feedbackEl.className="feedback bad";
+  }
+  document.getElementById("score").textContent=`Punteggio: ${score}`;
+  nextBtn.disabled=false;
+  skipBtn.disabled=true;
+}
+function advance(){
+  index++;
+  showQuestion();
+}
+function finish(){
+  document.getElementById("game").style.display="none";
+  const result=document.getElementById("result");
+  result.style.display="block";
+  document.getElementById("final-score").textContent=`${score} / ${deck.length}`;
+  let message;
+  if(score===40) message="Perfetto! Sai riconoscere con sicurezza tutti gli aspetti di uno Stato.";
+  else if(score>=32) message="Ottimo lavoro! Hai una conoscenza molto solida delle categorie.";
+  else if(score>=24) message="Bravo! Hai capito molte categorie. Rivedi quelle in cui hai avuto qualche dubbio.";
+  else message="Allenati ancora: ripassare le otto categorie ti aiuterà a riconoscerle sempre meglio.";
+  document.getElementById("final-message").textContent=message;
+  document.getElementById("bar").style.width="100%";
+}
+function restart(){
+  deck=shuffle(data); index=0; score=0;
+  document.getElementById("result").style.display="none";
+  document.getElementById("game").style.display="block";
+  showQuestion();
+}
+categoryButtons.forEach(btn=>btn.addEventListener("click",()=>choose(btn.dataset.cat,btn)));
+nextBtn.addEventListener("click",advance);
+skipBtn.addEventListener("click",()=>{
+  if(locked)return;
+  const correct=Array.isArray(deck[index][1]) ? deck[index][1] : [deck[index][1]];
+  feedbackEl.textContent="Frase saltata. Le categorie corrette erano: "+correct.map(c=>names[c]).join(" / ")+ ".";
+  feedbackEl.className="feedback";
+  locked=true;
+  categoryButtons.forEach(b=>b.disabled=true);
+  skipBtn.disabled=true;
+  nextBtn.disabled=false;
+});
+document.getElementById("restart").addEventListener("click",restart);
+restart();
+</script>
+</body>
+</html>
